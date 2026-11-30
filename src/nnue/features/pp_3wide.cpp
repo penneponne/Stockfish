@@ -175,11 +175,15 @@ static void append_changed_indices_impl(Color perspective,
                            blackBefore, removed, prefetchBase, prefetchStride);
 }
 
-void PP_3Wide::append_active_indices(Color perspective, const Position& pos, IndexList& active) {
+void PP_3Wide::append_active_indices(Color                   perspective,
+                                     const Position&         pos,
+                                     IndexList&              active,
+                                     const ThreatWeightType* prefetchBase,
+                                     IndexType               prefetchStride) {
     const Bitboard white = pos.pieces(WHITE, PAWN);
     const Bitboard black = pos.pieces(BLACK, PAWN);
     append_indices_impl<1>(perspective, {pos.square<KING>(perspective)}, white | black, white,
-                           black, {&active}, nullptr, 0);
+                           black, {&active}, prefetchBase, prefetchStride);
 }
 
 void PP_3Wide::append_changed_indices(Color                   perspective,

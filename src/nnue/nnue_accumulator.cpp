@@ -1006,8 +1006,10 @@ void update_accumulator_refresh_cache(Color                     perspective,
     entry.pieces  = pos.piece_array();
 
     ThreatFeatureSet::IndexList active;
-    ThreatFeatureSet::append_active_indices(perspective, pos, active);
-    PairFeatureSet::append_active_indices(perspective, pos, active);
+    const auto*                 threatPpBase = &featureTransformer.threatAndPpWeights[0];
+    IndexType                   pfStride     = FeatureTransformer::OutputDimensions;
+    ThreatFeatureSet::append_active_indices(perspective, pos, active, threatPpBase, pfStride);
+    PairFeatureSet::append_active_indices(perspective, pos, active, threatPpBase, pfStride);
 
     accumulator.computed[perspective] = true;
 

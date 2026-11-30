@@ -119,24 +119,34 @@ sf_always_inline IndexType FullThreats::make_index(
 
 // Get a list of indices for active features in ascending order
 
-void FullThreats::append_active_indices(Color perspective, const Position& pos, IndexList& active) {
+void FullThreats::append_active_indices(Color                   perspective,
+                                        const Position&         pos,
+                                        IndexList&              active,
+                                        const ThreatWeightType* prefetchBase,
+                                        IndexType               prefetchStride) {
     const Square   ksq                = pos.square<KING>(perspective);
     const Bitboard occupied           = pos.pieces();
     const Bitboard pawnTargets        = pos.pieces(KNIGHT, ROOK);
     const Bitboard minorSliderTargets = pos.pieces(PAWN, KNIGHT, BISHOP, ROOK);
     const Bitboard queenTargets       = pos.pieces(PAWN, KNIGHT, BISHOP, ROOK, QUEEN);
 
+    auto push = [&](IndexType index) {
+        if (prefetchBase)
+            prefetch<PrefetchRw::READ, PrefetchLoc::LOW>(reinterpret_cast<const void*>(
+              reinterpret_cast<uintptr_t>(prefetchBase) + uintptr_t(index) * prefetchStride));
+        active.push_back_if_lt(index, Dimensions);
+    };
+
     auto process_pawn_attacks = [&](Color c, Direction attkDir) {
         const Bitboard cPawns  = pos.pieces(c, PAWN);
         Bitboard       attacks = shift(cPawns, attkDir) & pawnTargets;
         while (attacks)
         {
-            Square    to       = pop_lsb(attacks);
-            Square    from     = to - attkDir;
-            Piece     attacked = pos.piece_on(to);
-            Piece     attacker = make_piece(c, PAWN);
-            IndexType index    = make_index(perspective, attacker, from, to, attacked, ksq);
-            active.push_back_if_lt(index, Dimensions);
+            Square to       = pop_lsb(attacks);
+            Square from     = to - attkDir;
+            Piece  attacked = pos.piece_on(to);
+            Piece  attacker = make_piece(c, PAWN);
+            push(make_index(perspective, attacker, from, to, attacked, ksq));
         }
     };
 
@@ -159,10 +169,9 @@ void FullThreats::append_active_indices(Color perspective, const Position& pos, 
                 Bitboard attacks = Attacks::attacks_bb(pt, from, occupied) & targets;
                 while (attacks)
                 {
-                    Square    to       = pop_lsb(attacks);
-                    Piece     attacked = pos.piece_on(to);
-                    IndexType index    = make_index(perspective, attacker, from, to, attacked, ksq);
-                    active.push_back_if_lt(index, Dimensions);
+                    Square to       = pop_lsb(attacks);
+                    Piece  attacked = pos.piece_on(to);
+                    push(make_index(perspective, attacker, from, to, attacked, ksq));
                 }
             }
         }
