@@ -158,10 +158,10 @@ void update_all_stats(const Position& pos,
 
 // Detect shuffling moves in order to limit search explosions. This code was
 // added in #6447 as non-regression, and so its parameters should not be tuned.
-bool is_shuffling(Move move, Stack* const ss, const Position& pos) {
+bool is_shuffling(Move move, Stack* const ss, const Position& pos, Depth rootDepth) {
     if (pos.capture_stage(move) || pos.rule50_count() < 10)
         return false;
-    if (pos.rep_window() < 6 || ss->ply < 20)
+    if (pos.rep_window() < 6 || ss->ply < 20 || ss->ply <= rootDepth)
         return false;
     return move.from_sq() == (ss - 2)->currentMove.to_sq()
         && (ss - 2)->currentMove.from_sq() == (ss - 4)->currentMove.to_sq();
@@ -1266,7 +1266,7 @@ moves_loop:  // When in check, search starts here
         // and lower extension margins scale well.
         if (!rootNode && move == ttData.move && !excludedMove && depth >= 6 + ss->ttPv
             && is_valid(ttData.value) && !is_decisive(ttData.value) && (ttData.bound & BOUND_LOWER)
-            && ttData.depth >= depth - 3 && !is_shuffling(move, ss, pos) && !seekMate)
+            && ttData.depth >= depth - 3 && !is_shuffling(move, ss, pos, rootDepth) && !seekMate)
         {
             Value singularBeta =
               ttData.value - (947 * depth + 970 * (ss->ttPv && !PvNode) * depth) / 1024;
