@@ -1268,8 +1268,15 @@ moves_loop:  // When in check, search starts here
             && is_valid(ttData.value) && !is_decisive(ttData.value) && (ttData.bound & BOUND_LOWER)
             && ttData.depth >= depth - 3 && !is_shuffling(move, ss, pos) && !seekMate)
         {
-            Value singularBeta =
-              ttData.value - (947 * depth + 970 * (ss->ttPv && !PvNode) * depth) / 1024;
+            int singularMargin = (947 * depth + 970 * (ss->ttPv && !PvNode) * depth) / 1024;
+            if (!capture)
+            {
+                int histScore = mainHistory[us][move.raw()]
+                              + (*contHist[0])[movedPiece][move.to_sq()]
+                              + (*contHist[1])[movedPiece][move.to_sq()];
+                singularMargin -= singularMargin * std::clamp(8192 - histScore, 0, 8192) / 16384;
+            }
+            Value singularBeta  = ttData.value - singularMargin;
             Depth singularDepth = newDepth / 2;
 
             ss->excludedMove = move;
