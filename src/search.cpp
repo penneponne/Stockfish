@@ -1266,7 +1266,7 @@ moves_loop:  // When in check, search starts here
         // and lower extension margins scale well.
         if (!rootNode && move == ttData.move && !excludedMove && depth >= 6 + ss->ttPv
             && is_valid(ttData.value) && !is_decisive(ttData.value) && (ttData.bound & BOUND_LOWER)
-            && ttData.depth >= depth - 3 && !is_shuffling(move, ss, pos) && !seekMate)
+            && ttData.depth >= depth - 3 && !seekMate)
         {
             Value singularBeta =
               ttData.value - (947 * depth + 970 * (ss->ttPv && !PvNode) * depth) / 1024;
@@ -1278,16 +1278,19 @@ moves_loop:  // When in check, search starts here
 
             if (value < singularBeta)
             {
-                int corrValAdj   = std::abs(correctionValue) / 201447;
-                int doubleMargin = -2 + 191 * PvNode - 161 * !ttCapture - corrValAdj
-                                 - 383 * ttMoveHistory / 32768 - (ss->ply > rootDepth) * 37;
-                int tripleMargin = 70 + 267 * PvNode - 198 * !ttCapture + 79 * ss->ttPv - corrValAdj
-                                 - (ss->ply > rootDepth) * 42;
+                if (!is_shuffling(move, ss, pos))
+                {
+                    int corrValAdj   = std::abs(correctionValue) / 201447;
+                    int doubleMargin = -2 + 191 * PvNode - 161 * !ttCapture - corrValAdj
+                                     - 383 * ttMoveHistory / 32768 - (ss->ply > rootDepth) * 37;
+                    int tripleMargin = 70 + 267 * PvNode - 198 * !ttCapture + 79 * ss->ttPv
+                                     - corrValAdj - (ss->ply > rootDepth) * 42;
 
-                extension =
-                  1 + (value < singularBeta - doubleMargin) + (value < singularBeta - tripleMargin);
+                    extension = 1 + (value < singularBeta - doubleMargin)
+                              + (value < singularBeta - tripleMargin);
 
-                depth++;
+                    depth++;
+                }
             }
 
             // Multi-cut pruning
