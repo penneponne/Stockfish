@@ -127,7 +127,7 @@ struct Stack {
     bool                        ttPv;
     bool                        ttHit;
     bool                        followPV;
-    bool                        captureToAttacked;
+    bool                        toAttacked;
     int                         cutoffCnt;
     int                         reduction;
     int                         priorNMPFailHigh;
