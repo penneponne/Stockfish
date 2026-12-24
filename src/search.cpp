@@ -335,6 +335,13 @@ void Search::Worker::start_searching() {
         return;
     }
 
+    if (main_manager()->keyAfterOurMove
+        && rootPos.prev_raw_key() == main_manager()->keyAfterOurMove)
+        main_manager()->replyTimeFactor =
+          rootPos.raw_key() == main_manager()->keyAfterExpectedReply ? 0.92 : 1.12;
+    else
+        main_manager()->replyTimeFactor = 1.0;
+
     main_manager()->tm.init(limits, rootPos.side_to_move(), rootPos.game_ply(), options,
                             main_manager()->originalTimeAdjust);
     tt.new_search();
@@ -398,6 +405,25 @@ void Search::Worker::start_searching() {
     std::string ponder;
     if (bestThread->rootMoves[0].pv.size() > 1)
         ponder = UCIEngine::move(bestThread->rootMoves[0].pv[1], rootPos.is_chess960());
+
+    if (!main_manager()->ponder)
+    {
+        const auto& pv                        = bestThread->rootMoves[0].pv;
+        main_manager()->keyAfterOurMove       = 0;
+        main_manager()->keyAfterExpectedReply = 0;
+        if (pv.size() > 1)
+        {
+            rootPos.do_move(pv[0]);
+            if (rootPos.legal(pv[1]))
+            {
+                main_manager()->keyAfterOurMove = rootPos.raw_key();
+                rootPos.do_move(pv[1]);
+                main_manager()->keyAfterExpectedReply = rootPos.raw_key();
+                rootPos.undo_move(pv[1]);
+            }
+            rootPos.undo_move(pv[0]);
+        }
+    }
 
     auto bestmove = UCIEngine::move(bestThread->rootMoves[0].pv[0], rootPos.is_chess960());
     main_manager()->updates.onBestmove(bestmove, ponder);
@@ -634,7 +660,8 @@ bool Search::Worker::iterative_deepening() {
               interpolate(i64(nodesEffort), i64(75800), i64(104510), 0.969, 0.714), 0.693, 0.838);
 
             double totalTime = mainThread->tm.optimum() * fallingEval * reduction
-                             * bestMoveInstability * highBestMoveEffort;
+                             * bestMoveInstability * highBestMoveEffort
+                             * mainThread->replyTimeFactor;
 
             if (rootMoves.size() == 1)
                 // Cap used time to 0.5s for a better viewer experience
@@ -2185,8 +2212,11 @@ void SearchManager::clear() {
     bestPreviousAverageScore = VALUE_INFINITE;
     previousTimeReduction    = 0.85;
 
-    bestPreviousScore  = VALUE_INFINITE;
-    originalTimeAdjust = -1;
+    bestPreviousScore     = VALUE_INFINITE;
+    originalTimeAdjust    = -1;
+    replyTimeFactor       = 1.0;
+    keyAfterOurMove       = 0;
+    keyAfterExpectedReply = 0;
     tm.clear();
 }
 

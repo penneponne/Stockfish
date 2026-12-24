@@ -314,6 +314,9 @@ class SearchManager {
     Value                bestPreviousScore;
     Value                bestPreviousAverageScore;
     bool                 stopOnPonderhit;
+    double               replyTimeFactor       = 1.0;
+    Key                  keyAfterOurMove       = 0;
+    Key                  keyAfterExpectedReply = 0;
 
     const UpdateContext& updates;
 };
