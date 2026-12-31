@@ -506,7 +506,9 @@ ExtMove* MovePicker::generate_and_score() {
             // Use a local accumulator to eliminate redundant stores to m.value
 
             // histories
-            int value = 2 * (*mainHist)[m.raw()];
+            const usize bIdx = butterfly_index(m);
+
+            int value = 2 * (*mainHist)[bIdx];
             value += 2 * (*pawnHist)[pc][to];
             value += (*ch0)[pc][to];
             value += (*ch1)[pc][to];
@@ -520,7 +522,7 @@ ExtMove* MovePicker::generate_and_score() {
             value += ScaledPieceValue<20>[pt] * delta;
 
             if (lph)
-                value += 8 * (*lph)[m.raw()] / (1 + ply);
+                value += 8 * (*lph)[bIdx] / (1 + ply);
 
             m.value = value;
         }
@@ -530,7 +532,7 @@ ExtMove* MovePicker::generate_and_score() {
             if (pos.capture_stage(m))
                 m.value = PieceValue[capturedPiece] + (1 << 28);
             else
-                m.value = (*mainHist)[m.raw()] + (*ch0)[pc][to];
+                m.value = (*mainHist)[butterfly_index(m)] + (*ch0)[pc][to];
         }
     }
     return it;

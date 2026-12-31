@@ -120,15 +120,27 @@ struct DynStats {
     LargePagePtr<T[]> data;
 };
 
+constexpr int BUTTERFLY_HISTORY_SIZE = 4096 + 9 * 128;
+
+constexpr usize butterfly_index(Move m) {
+    assert(m.is_ok());
+    const u16 r = m.raw();
+    if (r < 4096)
+        return r;
+    const int idx = 4096 + ((r >> 12) - 4) * 128 + ((r >> 5) & 0x40) + ((r >> 3) & 0x38) + (r & 7);
+    assert(0 <= idx && idx < BUTTERFLY_HISTORY_SIZE);
+    return usize(idx);
+}
+
 // ButterflyHistory records how often quiet moves have been successful or unsuccessful
 // during the current search, and is used for reduction and move ordering decisions.
-// It uses 2 tables (one for each color) indexed by the move's from and to squares,
+// It uses 2 tables (one for each color) indexed by the move's compact butterfly index,
 // see https://www.chessprogramming.org/Butterfly_Boards
-using ButterflyHistory = Stats<i16, 7183, COLOR_NB, UINT_16_HISTORY_SIZE>;
+using ButterflyHistory = Stats<i16, 7183, COLOR_NB, BUTTERFLY_HISTORY_SIZE>;
 
-// LowPlyHistory is addressed by ply and move's from and to squares, used
+// LowPlyHistory is addressed by ply and move's compact butterfly index, used
 // to improve move ordering near the root
-using LowPlyHistory = Stats<i16, 7183, LOW_PLY_HISTORY_SIZE, UINT_16_HISTORY_SIZE>;
+using LowPlyHistory = Stats<i16, 7183, LOW_PLY_HISTORY_SIZE, BUTTERFLY_HISTORY_SIZE>;
 
 using CaptureHistoryEntry = StatsEntry<i16, 10692>;
 
