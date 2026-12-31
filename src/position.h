@@ -127,6 +127,7 @@ class Position {
     void     update_slider_blockers(Color c) const;
     Bitboard xattacks_by(PieceType pt, Color c, Bitboard occupied) const;
     Bitboard threats_by(PieceType pt) const;
+    bool     square_is_threatened(Square s) const;
 
     // Properties of moves
     bool  legal(Move m) const;
@@ -309,6 +310,12 @@ inline Bitboard Position::threats_by(PieceType pt) const {
     if (!st->threats[ALL_PIECES])
         compute_threats();
     return st->threats[pt];
+}
+
+inline bool Position::square_is_threatened(Square s) const {
+    return st->threats[ALL_PIECES]
+           ? bool(st->threats[ALL_PIECES] & s)
+           : bool(attackers_to(s, pieces() ^ pieces(sideToMove, KING)) & pieces(~sideToMove));
 }
 
 inline Bitboard Position::checkers() const { return st->checkersBB; }
