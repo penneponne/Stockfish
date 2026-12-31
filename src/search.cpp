@@ -1669,14 +1669,7 @@ moves_loop:  // When in check, search starts here
         // multipliers larger than 900
         const int scaledBonus = std::min(148 * depth - 83, 1217) * bonusScale;
 
-        // Without a bonus only the entry with the constant of its own changes. The others stay as
-        // they are, and what is not written stays in the caches of the other threads.
-        if (!scaledBonus)
-        {
-            if ((ss - 2)->currentMove.is_ok())
-                (*(ss - 2)->continuationHistory)[pos.piece_on(prevSq)][prevSq] << 73;
-        }
-        else
+        if (scaledBonus)
         {
             update_continuation_histories(ss - 1, pos.piece_on(prevSq), prevSq,
                                           scaledBonus * 286 / 16384);
