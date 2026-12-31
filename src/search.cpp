@@ -2063,7 +2063,11 @@ void update_all_stats(const Position& pos,
     // Extra penalty for a quiet early move that was not a TT move in
     // previous ply when it gets refuted.
     if ((ss - 1)->moveCount == 1 + (ss - 1)->ttHit && !pos.captured_piece())
+    {
         update_continuation_histories(ss - 1, pos.piece_on(prevSq), prevSq, -malus * 704 / 1024);
+        workerThread.mainHistory[~pos.side_to_move()][(ss - 1)->currentMove.raw()]
+          << -malus * 256 / 1024;
+    }
 
     // Decrease stats for all non-best capture moves
     for (const Move move : capturesSearched)
