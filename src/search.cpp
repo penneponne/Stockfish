@@ -981,7 +981,7 @@ Value Search::Worker::search(
 
         if (!is_valid((ss - 1)->evalRecord))
             (ss - 1)->evalRecord = gain;
-        else if (gain > (ss - 1)->evalRecord)
+        else if (gain > (ss - 1)->evalRecord && staticEvalDiff <= 166)
         {
             (ss - 1)->evalRecord = gain;
             depth++;
