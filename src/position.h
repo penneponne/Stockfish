@@ -149,6 +149,8 @@ class Position {
 
     // Accessing hash keys
     Key key() const;
+    Key raw_key() const;
+    Key prev_raw_key() const;
     Key prefetch_key(Move m) const;
     Key key_after(Move m);
     Key material_key() const;
@@ -343,6 +345,12 @@ inline Bitboard Position::check_squares(PieceType pt) const {
 }
 
 inline Key Position::key() const { return adjust_key50(st->key); }
+
+inline Key Position::raw_key() const { return st->key; }
+
+inline Key Position::prev_raw_key() const {
+    return stateInfos[(stateIdx - 1) & (MAX_HIST - 1)].key;
+}
 
 template<bool AfterMove>
 inline Key Position::adjust_key50(Key k) const {

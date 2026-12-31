@@ -283,6 +283,10 @@ class SearchManager {
     double               previousTimeReduction;
     Value                bestPreviousAverageScore;
     bool                 stopOnPonderhit;
+    int                  expectedReplyState    = 0;
+    int                  expectedReplyPly      = -1;
+    Key                  keyAfterOurMove       = 0;
+    Key                  keyAfterExpectedReply = 0;
 
     const UpdateContext& updates;
 };
